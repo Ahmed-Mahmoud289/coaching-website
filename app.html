@@ -51,7 +51,7 @@ textarea{min-height:90px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 body[data-l=ar] .ltr{direction:ltr;unicode-bidi:isolate}
 </style></head><body data-l="ar">
-<header class="top"><div class="w"><a class="brand" href="/">KARIM <b>TAHA</b></a><span class="sp"></span><span class="mu" style="font-size:11px">v2.3</span><span class="mu" id="who"></span><button class="pill" id="lg" type="button">English</button><button class="pill hide" id="lo" type="button"></button></div></header>
+<header class="top"><div class="w"><a class="brand" href="/">KARIM <b>TAHA</b></a><span class="sp"></span><span class="mu" id="who"></span><button class="pill" id="lg" type="button">English</button><button class="pill hide" id="lo" type="button"></button></div></header>
 <main class="w" id="main"><p class="mu" style="padding-top:24px">...</p></main>
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -65,10 +65,6 @@ function num(v){v=parseFloat(v);return isFinite(v)?v:0}
 function r0(x){return Math.round(x)}function r1(x){return Math.round(x*10)/10}
 function uid(){return Math.random().toString(36).slice(2,8)}
 function msg(h){$("main").innerHTML=h}
-function tmo(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("The server did not answer in time"))},ms)})])}
-function diag(m){var x=$("main");if(x&&x.textContent.trim()=="..."){msg('<section class="card"><h2>'+t("حدث خطأ","Something went wrong")+'</h2><p class="err">'+esc(m)+'</p><p class="mu">'+t("أرسل هذه الرسالة للمطوّر.","Send this message to the developer.")+'</p></section>')}}
-window.addEventListener("error",function(e){diag(e.message)});window.addEventListener("unhandledrejection",function(e){diag(String(e.reason&&e.reason.message||e.reason))});
-setTimeout(function(){var x=$("main");if(x&&x.textContent.trim()=="...")msg('<section class="card"><h2>'+t("الموقع لا يستجيب","The site is not responding")+'</h2><p class="mu">'+t("تحقق من: (1) رفع آخر نسخة من app.html و config.js إلى GitHub، (2) صحة عنوان المشروع والمفتاح، (3) أن مشروع Supabase يعمل (غير متوقف). ثم أعد تحميل الصفحة بـ Ctrl+F5.","Check: (1) the latest app.html and config.js are uploaded to GitHub, (2) the project URL and key are correct, (3) the Supabase project is running (not paused). Then reload with Ctrl+F5.")+'</p></section>')},9000);
 function card(h,b){return'<section class="card">'+(h?'<h2>'+h+'</h2>':"")+b+'</section>'}
 function today(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function fd(s){if(!s)return"-";var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(L=="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}
@@ -77,11 +73,10 @@ function stOf(p){var T=today();return!p.start_date?"up":T<p.start_date?"up":p.en
 function loginView(err){REDRAW=function(){loginView()};msg(card(t("تسجيل الدخول","Log in"),'<label class="l" for="lu">'+t("اسم المستخدم","Username")+'</label><input id="lu" autocapitalize="none" autocomplete="username"><label class="l" for="lp">'+t("كلمة المرور","Password")+'</label><input id="lp" type="password" autocomplete="current-password"><div class="err" id="le">'+esc(err||"")+'</div><button class="main" id="go" type="button">'+t("دخول","Log in")+'</button><p class="mu">'+t("لو نسيت كلمة المرور، تواصل مع الكابتن.","If you forgot your password, contact the coach.")+'</p>'));
 $("go").onclick=doLogin;$("lp").onkeydown=function(e){if(e.key=="Enter")doLogin()}}
 async function doLogin(){var u=$("lu").value.trim().toLowerCase(),p=$("lp").value;if(!u||!p){$("le").textContent=t("اكتب اسم المستخدم وكلمة المرور.","Enter your username and password.");return}
-$("go").disabled=true;var r=await tmo(sb.auth.signInWithPassword({email:u+"@"+DOM,password:p}),15000).catch(function(e){return{error:e,net:1}});
-if(r.error){var em=String(r.error.message||""),wrong=/invalid login credentials/i.test(em),hint=String(cfg.SUPABASE_ANON_KEY||"").indexOf("eyJ")!=0?t(" المفتاح في config.js لا يبدأ بـ eyJ. استخدم مفتاح anon من تبويب Legacy."," The key in config.js does not start with eyJ. Use the anon key from the Legacy tab."):"";
-loginView(r.net?t("لا يوجد رد من الخادم. تحقق من الاتصال وإعدادات config.js.","No answer from the server. Check the connection and config.js."):wrong?t("اسم المستخدم أو كلمة المرور غير صحيحة.","Wrong username or password."):t("تعذّر تسجيل الدخول: ","Could not log in: ")+em+hint);return}await start()}
-async function start(){var s=await tmo(sb.auth.getSession(),8000);if(!s.data.session){loginView();return}
-var r=await tmo(sb.from("profiles").select("*").eq("id",s.data.session.user.id).single(),12000).catch(function(e){return{error:e}});
+$("go").disabled=true;var r=await sb.auth.signInWithPassword({email:u+"@"+DOM,password:p});
+if(r.error){loginView(t("اسم المستخدم أو كلمة المرور غير صحيحة.","Wrong username or password."));return}await start()}
+async function start(){var s=await sb.auth.getSession();if(!s.data.session){loginView();return}
+var r=await sb.from("profiles").select("*").eq("id",s.data.session.user.id).single();
 if(r.error||!r.data){await sb.auth.signOut();loginView(t("هذا الحساب غير مفعّل. تواصل مع المدرب.","This account is not set up. Contact the coach."));return}
 me=r.data;$("who").textContent=me.full_name;$("lo").classList.remove("hide");$("lo").textContent=t("خروج","Log out");
 if(me.role=="admin")adminHome();else openClient(me.id,false)}
@@ -89,8 +84,8 @@ $("lo").onclick=async function(){await flush();await sb.auth.signOut();me=null;C
 $("lg").onclick=function(){L=L=="ar"?"en":"ar";document.body.dataset.l=L;document.documentElement.lang=L;document.documentElement.dir=L=="ar"?"rtl":"ltr";this.textContent=L=="ar"?"English":"\u0639\u0631\u0628\u064a";if(me)$("lo").textContent=t("خروج","Log out");REDRAW()};
 /* ---------- admin: clients list / add ---------- */
 async function adminHome(){REDRAW=adminHome;CP=null;msg('<p class="mu" style="padding-top:24px">...</p>');
-var r=await tmo(sb.from("profiles").select("*").eq("role","client").order("full_name"),12000).catch(function(e){return{error:e}});
-if(r.error||!r.data){msg(card("",t("تعذّر تحميل العملاء.","Could not load the clients.")+'<p class="err">'+esc(r.error&&r.error.message||"")+'</p>'));return}
+var r=await sb.from("profiles").select("*").eq("role","client").order("full_name");
+if(r.error){msg(card("",t("تعذّر تحميل العملاء.","Could not load the clients.")));return}
 var C=r.data,act=C.filter(function(c){return stOf(c)=="on"}).length;
 msg('<div class="row sb"><h1>'+t("العملاء","Clients")+'</h1><button class="pill" id="nc" type="button">'+t("+ عميل جديد","+ New client")+'</button></div><p class="mu">'+t("العملاء: ","Clients: ")+C.length+" | "+t("اشتراكات نشطة: ","Active: ")+act+'</p><input id="sq" placeholder="'+t("بحث بالاسم","Search by name")+'"><div id="cl"></div>');
 function list(){var q=$("sq").value.trim().toLowerCase();var a=C.filter(function(c){return!q||(c.full_name+" "+c.username).toLowerCase().indexOf(q)>-1});
@@ -100,8 +95,7 @@ function fld(id,lab,type,val,x){return'<label class="l" for="f-'+id+'">'+lab+'</
 function pform(p,create){p=p||{};return fld("full_name",t("الاسم بالكامل *","Full name *"),"text",p.full_name)+(create?fld("username",t("اسم المستخدم * (حروف إنجليزية وأرقام)","Username * (English letters and numbers)"),"text","",'autocapitalize="none" autocomplete="off"')+'<label class="l" for="f-password">'+t("كلمة المرور * (8 أحرف على الأقل)","Password * (at least 8 characters)")+'</label><div class="row"><input id="f-password" type="text" autocomplete="off"><button class="ghost" id="gp" type="button">'+t("توليد","Generate")+'</button></div>':"")+fld("phone",t("رقم الهاتف","Phone number"),"tel",p.phone,'inputmode="tel"')+'<div class="g2"><div>'+fld("age",t("العمر","Age"),"number",p.age)+'</div><div><label class="l" for="f-gender">'+t("النوع","Gender")+'</label><select id="f-gender"><option value=""></option><option value="male"'+(p.gender=="male"?" selected":"")+'>'+t("ذكر","Male")+'</option><option value="female"'+(p.gender=="female"?" selected":"")+'>'+t("أنثى","Female")+'</option></select></div><div>'+fld("height_cm",t("الطول (سم)","Height (cm)"),"number",p.height_cm)+'</div><div>'+fld("weight_kg",t("الوزن (كجم)","Weight (kg)"),"number",p.weight_kg)+'</div></div>'+fld("goal",t("الهدف","Goal"),"text",p.goal)+'<div class="g2"><div>'+fld("start_date",t("بداية الاشتراك","Start date"),"date",p.start_date)+'</div><div>'+fld("end_date",t("نهاية الاشتراك","End date"),"date",p.end_date)+'</div></div>'}
 function rform(){var o={};["full_name","username","password","phone","age","gender","height_cm","weight_kg","goal","start_date","end_date"].forEach(function(k){var e=$("f-"+k);if(e)o[k]=e.value.trim()});return o}
 function genPw(){var c="abcdefghjkmnpqrstuvwxyzACDEFGHJKLMNPQRSTUVWXYZ23456789",s="",a=new Uint32Array(10);crypto.getRandomValues(a);for(var i=0;i<10;i++)s+=c[a[i]%c.length];return s}
-async function api(body){var s=(await sb.auth.getSession()).data.session,r=await fetch("/api/client-admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify(body)}),tx=await r.text(),j={};try{j=JSON.parse(tx)}catch(e){}
-if(!r.ok)throw new Error(j.error||("HTTP "+r.status+" - "+(r.status==404?t("ملف api لم يُرفع إلى GitHub أو لم يتم نشره.","the api function was not found: the api folder is not on GitHub or not deployed."):tx.replace(/<[^>]*>/g," ").trim().slice(0,150))));return j}
+async function api(body){var s=(await sb.auth.getSession()).data.session,r=await fetch("/api/client-admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify(body)}),j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||"Error");return j}
 function addClient(){REDRAW=addClient;msg('<button class="back" id="bk">'+t("\u2190 كل العملاء","\u2190 All clients")+'</button><h1>'+t("عميل جديد","New client")+'</h1>'+card("",pform(null,true)+'<div class="err" id="fe"></div><button class="main" id="sv" type="button">'+t("إنشاء الحساب","Create the account")+'</button>'));
 $("bk").onclick=adminHome;$("gp").onclick=function(){$("f-password").value=genPw()};
 $("sv").onclick=async function(){var o=rform();$("fe").textContent="";if(!o.full_name||!o.username||!o.password){$("fe").textContent=t("اكتب الاسم واسم المستخدم وكلمة المرور.","Enter the name, username and password.");return}
@@ -112,8 +106,8 @@ msg('<h1>'+t("تم إنشاء الحساب","Account created")+'</h1>'+card("",'
 /* ---------- client page (client sees his own, admin sees any) ---------- */
 function lk(w,d,e,s){return w+"|"+d+"|"+e+"|"+s}
 async function openClient(cid,admin){REDRAW=function(){openClient(cid,admin)};msg('<p class="mu" style="padding-top:24px">...</p>');
-var a=await tmo(Promise.all([sb.from("profiles").select("*").eq("id",cid).single(),sb.from("training_plans").select("*").eq("client_id",cid).maybeSingle(),sb.from("diet_plans").select("*").eq("client_id",cid).maybeSingle(),sb.from("workout_logs").select("*").eq("client_id",cid)]),12000).catch(function(e){return[{error:e}]});
-if(!a[0]||a[0].error||!a[0].data){msg(card("",t("تعذّر تحميل البيانات.","Could not load the data.")+'<p class="err">'+esc(a[0]&&a[0].error&&a[0].error.message||"")+'</p>'));return}
+var a=await Promise.all([sb.from("profiles").select("*").eq("id",cid).single(),sb.from("training_plans").select("*").eq("client_id",cid).maybeSingle(),sb.from("diet_plans").select("*").eq("client_id",cid).maybeSingle(),sb.from("workout_logs").select("*").eq("client_id",cid)]);
+if(a[0].error||!a[0].data){msg(card("",t("تعذّر تحميل البيانات.","Could not load the data.")));return}
 var logs={};(a[3].data||[]).forEach(function(r){logs[lk(r.week,r.day_id,r.ex_id,r.set_no)]={week:r.week,day_id:r.day_id,ex_id:r.ex_id,set_no:r.set_no,weight:r.weight||"",reps:r.reps||""}});
 CP={admin:admin,cid:cid,p:a[0].data,plan:a[1].data?a[1].data.data:null,diet:a[2].data?a[2].data.data:null,logs:logs,tab:"train",wk:1,day:null,edit:false,draft:null,open:{}};drawClient()}
 function drawClient(){REDRAW=drawClient;var C=CP,p=C.p;
@@ -199,10 +193,6 @@ if(bad){$("fe").textContent=t("لكل يوم اسم وتمرين واحد على
 dr.days.forEach(function(x){x.exercises.forEach(function(y){y.sets=+y.sets})});
 var r=await sb.from("training_plans").upsert({client_id:CP.cid,data:dr,updated_at:new Date().toISOString()},{onConflict:"client_id"});if(r.error){$("fe").textContent=t("تعذّر الحفظ.","Could not save.");return}CP.plan=dr;CP.edit=false;CP.draft=null;train()}});
 /* ----- boot ----- */
-(function(){function fail(m){msg(card(t("تعذّر تشغيل الموقع","The site could not start"),'<p class="err">'+esc(m)+'</p>'))}
-try{var u=String(cfg.SUPABASE_URL||"").trim(),k=String(cfg.SUPABASE_ANON_KEY||"").trim();
-if(!u||!k){msg(card(t("الموقع غير مُهيّأ بعد","Not set up yet"),'<p class="mu">'+t("يجب لصق بيانات Supabase في ملف config.js ورفعه إلى GitHub.","The Supabase details must be pasted into config.js and uploaded to GitHub.")+'</p>'));return}
-if(!window.supabase){fail(t("لم يتم تحميل مكتبة Supabase. تحقق من الاتصال بالإنترنت.","The Supabase library did not load. Check the internet connection."));return}
-if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(u)){fail(t("عنوان المشروع في config.js غير صحيح. يجب أن يكون مثل https://xxxx.supabase.co بدون أي إضافات.","The project URL in config.js is not valid. It must look like https://xxxx.supabase.co with nothing added."));return}
-sb=supabase.createClient(u,k);start().catch(function(e){fail(String(e&&e.message||e))})}catch(e){fail(String(e&&e.message||e))}})();
+(function(){if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||!window.supabase){msg(card(t("الموقع غير مُهيّأ بعد","Not set up yet"),'<p class="mu">'+t("يجب لصق بيانات Supabase في ملف config.js.","The Supabase details must be pasted into config.js.")+'</p>'));return}
+sb=supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);start()})();
 </script></body></html>
