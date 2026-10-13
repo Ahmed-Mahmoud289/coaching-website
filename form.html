@@ -71,7 +71,9 @@ q("name","الاسم بالكامل","Full name",{req:1}),q("age","العمر","
 q("gender","النوع","Gender",{k:"radio",o:[["m","ذكر","Male"],["f","أنثى","Female"]]}),
 q("phone","رقم التواصل (واتساب)","Contact number (WhatsApp)",{k:"tel",req:1}),
 q("wt","الوزن (كجم)","Weight (kg)",{k:"number"}),q("ht","الطول (سم)","Height (cm)",{k:"number"}),
-q("tt","ما هو وقت التدريب المفضل لديك؟","What is your favourite training time?")]},
+q("tt","ما هو وقت التدريب المفضل لديك؟","What is your favourite training time?"),
+q("days","كم عدد الأيام التي تريد التدريب فيها في الأسبوع؟","How many days a week do you want to train?",{k:"radio",o:[["2","2","2"],["3","3","3"],["4","4","4"],["5","5","5"],["6","6","6"],["7","7","7"]]}),
+q("dur","ما هو متوسط وقت الحصة التدريبية التي تناسبك (بالدقائق)؟","What is the average time of each training session that suits you (minutes)?",{k:"number"})]},
 {ar:"أولاً: التاريخ الصحي والقيود البدنية",en:"1. Medical history and physical limits",f:[
 yn("inj","هل تعاني من أي إصابات سابقة أو مزمنة (خاصة في الظهر أو الركبة أو المفاصل)؟","Do you have any previous or ongoing injuries (especially back, knee or joints)?",1),
 yn("chr","هل لديك أي أمراض مزمنة مثل (السكر، الضغط، أمراض القلب)؟","Do you have any chronic illness (for example diabetes, blood pressure, heart disease)?",1),
@@ -95,9 +97,7 @@ q("long","كم كانت أطول مدة استمررت فيها؟","What is the 
 yn("oth","هل مارست أي رياضة من قبل غير الجيم (مثل كرة القدم أو الكاراتيه أو السباحة)؟ (لو نعم، اذكر الرياضة والمدة)","Have you played or practised any sport before, other than the gym (for example football, karate, swimming)? (If yes, name the sport and for how long)",1),
 q("like","ما هي التمارين التي تستمتع بها؟","Which exercises do you enjoy?",{k:"area"}),
 q("avoid","ما هي التمارين التي تتجنبها أو لا تحبها؟","Which exercises do you avoid or dislike?",{k:"area"}),
-q("cur","كم يوماً في الأسبوع تتمرن حالياً؟ وما هي الأيام؟","How many days a week do you train now, and which days?"),
-q("days","كم يوماً في الأسبوع تستطيع الالتزام بالتدريب فعلياً؟","How many days a week can you realistically commit to training?"),
-q("dur","ما هي المدة المتاحة لك للحصة التدريبية (بالدقائق)؟","How much time do you have for each session (minutes)?")]},
+q("cur","كم يوماً في الأسبوع تتمرن حالياً؟ وما هي الأيام؟","How many days a week do you train now, and which days?")]},
 {ar:"رابعاً: نمط الحياة والتغذية",en:"4. Lifestyle and nutrition",f:[
 q("work","ما هي طبيعة عملك؟","What is the nature of your work?",{k:"radio",o:[["desk","مكتبي (ساعات طويلة)","Desk job, long hours"],["move","يتطلب حركة مستمرة","Constant movement"],["phys","مجهود بدني عالٍ","High physical effort"]]}),
 q("act","مستوى نشاطك خلال اليوم","Your activity level during the day",{k:"radio",o:[["low","منخفض","Low"],["mid","متوسط","Medium"],["high","مرتفع","High"]]}),
