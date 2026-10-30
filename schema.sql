@@ -34,6 +34,19 @@ create table public.workout_logs (
   primary key (client_id, week, day_id, ex_id, set_no)
 );
 
+create table if not exists public.inbody_stats (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references public.profiles(id) on delete cascade,
+  test_date date not null,
+  weight_kg numeric,
+  muscle_kg numeric,
+  fat_kg numeric,
+  fat_pct numeric,
+  water_kg numeric,
+  created_at timestamptz not null default now(),
+  unique (client_id, test_date)
+);
+
 -- Helper: is the signed-in user an admin? (security definer avoids policy recursion)
 create or replace function public.is_admin()
 returns boolean language sql security definer set search_path = public stable as $$
@@ -44,6 +57,7 @@ alter table public.profiles       enable row level security;
 alter table public.training_plans enable row level security;
 alter table public.diet_plans     enable row level security;
 alter table public.workout_logs   enable row level security;
+alter table public.inbody_stats  enable row level security;
 
 -- profiles: a client reads only his own row; only admins can change anything.
 create policy "profiles read"        on public.profiles for select using (id = auth.uid() or public.is_admin());
@@ -60,6 +74,21 @@ create policy "logs read"   on public.workout_logs for select using (client_id =
 create policy "logs insert" on public.workout_logs for insert with check (client_id = auth.uid() or public.is_admin());
 create policy "logs update" on public.workout_logs for update using (client_id = auth.uid() or public.is_admin()) with check (client_id = auth.uid() or public.is_admin());
 create policy "logs delete" on public.workout_logs for delete using (client_id = auth.uid() or public.is_admin());
+
+-- Clients can view their own InBody measurements; only admins (the coach) can edit them.
+do $$
+declare p record;
+begin
+  for p in select policyname from pg_policies
+    where schemaname = 'public' and tablename = 'inbody_stats'
+  loop
+    execute format('drop policy %I on public.inbody_stats', p.policyname);
+  end loop;
+end
+$$;
+
+create policy "inbody_stats read" on public.inbody_stats for select using (client_id = auth.uid() or public.is_admin());
+create policy "inbody_stats admin write" on public.inbody_stats for all using (public.is_admin()) with check (public.is_admin());
 
 -- After you create the first admin user in Authentication -> Users
 -- (email: admin@clients.example.com, any strong password, tick "Auto Confirm User"),
