@@ -4,7 +4,7 @@
 2. Authentication -> Sign In / Providers (or Settings) -> turn OFF "Allow new users to sign up".
 3. SQL Editor -> New query -> paste all of schema.sql -> Run.
    If the project is already set up, run inbody-sharing.sql once so clients can view their coach-entered InBody measurements.
-   Run coach-features.sql once to enable coach-defined fitness tests and their client-recorded results.
+   Run coach-features.sql once to enable the standard fitness tests for all clients, plus coach-added tests shared with all clients and their recorded results.
 4. Authentication -> Users -> Add user -> Create new user:
    email  admin@clients.example.com   password: a strong one   tick "Auto Confirm User".
 5. SQL Editor -> run the last (commented) statement in schema.sql: remove the two leading dashes first.
