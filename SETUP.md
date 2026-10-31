@@ -3,6 +3,8 @@
 1. supabase.com -> New project (any name, pick a strong database password, nearest region).
 2. Authentication -> Sign In / Providers (or Settings) -> turn OFF "Allow new users to sign up".
 3. SQL Editor -> New query -> paste all of schema.sql -> Run.
+   If the project is already set up, run inbody-sharing.sql once so clients can view their coach-entered InBody measurements.
+   Run coach-features.sql once to enable coach-defined fitness tests and their client-recorded results.
 4. Authentication -> Users -> Add user -> Create new user:
    email  admin@clients.example.com   password: a strong one   tick "Auto Confirm User".
 5. SQL Editor -> run the last (commented) statement in schema.sql: remove the two leading dashes first.
